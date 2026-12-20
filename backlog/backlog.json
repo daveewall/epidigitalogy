@@ -1,0 +1,1189 @@
+{
+  "project": "epidigitalogy-modern",
+  "vision": "Complete modernization of 2013 security monitoring dashboard",
+  "status": "planning",
+  "epics": [
+    {
+      "id": "epic-1",
+      "title": "Technology Stack Selection",
+      "status": "completed",
+      "stories": [
+        {
+          "id": "story-1.1",
+          "title": "Choose backend language/framework",
+          "status": "todo",
+          "options": [
+            "Python (FastAPI/Django)",
+            "Node.js (Express/NestJS)",
+            "Go (Gin/Echo)",
+            "Rust (Actix)"
+          ],
+          "notes": "Consider: team familiarity, ecosystem, deployment targets"
+        },
+        {
+          "id": "story-1.2",
+          "title": "Choose frontend framework",
+          "status": "todo",
+          "options": [
+            "React + D3 v7",
+            "Vue 3 + D3 v7",
+            "Svelte + D3 v7",
+            "Keep vanilla JS with modern D3"
+          ],
+          "notes": "Original used D3 v3 with jQuery - major version jump"
+        },
+        {
+          "id": "story-1.3",
+          "title": "Choose database",
+          "status": "todo",
+          "options": [
+            "PostgreSQL",
+            "SQLite (dev) + PostgreSQL (prod)",
+            "TimescaleDB (time-series optimization)",
+            "MongoDB"
+          ],
+          "notes": "Original queried MSSQL directly - need schema design"
+        },
+        {
+          "id": "story-1.4",
+          "title": "Choose deployment strategy",
+          "status": "todo",
+          "options": [
+            "Docker Compose (local dev + prod)",
+            "Kubernetes",
+            "Cloud-native (AWS/GCP/Azure)",
+            "Static frontend + API backend"
+          ],
+          "notes": "Consider: target users, scale, ops complexity"
+        }
+      ],
+      "notes": "Epic 1: Technology Stack Selection - User has provided key requirements above",
+      "completed_date": "2026-12-20T11:17:42.362097"
+    },
+    {
+      "id": "epic-2",
+      "title": "Data Model & Schema Design",
+      "status": "completed",
+      "stories": [
+        {
+          "id": "story-2.1",
+          "title": "Design modern event schema",
+          "status": "todo",
+          "notes": "Original had: VirusEvent, IPSFirewallEvent, DownloadEvent, UserControlEvent - need to generalize"
+        },
+        {
+          "id": "story-2.2",
+          "title": "Design host/asset tracking model",
+          "status": "todo",
+          "notes": "Original tracked: agentGuid, GroupName, Hostname, OS, LastCheckIn"
+        },
+        {
+          "id": "story-2.3",
+          "title": "Design data source abstraction layer",
+          "status": "todo",
+          "notes": "Original hardcoded Symantec/Kaseya/KAV - need pluggable source system"
+        },
+        {
+          "id": "story-2.4",
+          "title": "Migration strategy from MSSQL",
+          "status": "todo",
+          "notes": "Will there be historical data to migrate?"
+        }
+      ],
+      "completed_date": "2026-12-20T11:50:48.892534"
+    },
+    {
+      "id": "epic-3",
+      "title": "Backend Services",
+      "status": "completed",
+      "stories": [
+        {
+          "id": "story-3.1",
+          "title": "Set up project skeleton",
+          "status": "todo"
+        },
+        {
+          "id": "story-3.2",
+          "title": "Implement data source connectors",
+          "status": "todo",
+          "notes": "What systems to support now? SIEM? EDR? Cloud services?"
+        },
+        {
+          "id": "story-3.3",
+          "title": "Create API endpoints",
+          "status": "todo",
+          "notes": "Original had ASMX web services - modernize to REST/GraphQL"
+        },
+        {
+          "id": "story-3.4",
+          "title": "Add authentication/authorization",
+          "status": "todo",
+          "notes": "Original had none - what's needed?"
+        }
+      ],
+      "started_date": "2026-12-20T12:03:08.605846",
+      "completed_date": "2026-12-20T12:18:51.464231"
+    },
+    {
+      "id": "epic-4",
+      "title": "Frontend Visualization",
+      "status": "completed",
+      "stories": [
+        {
+          "id": "story-4.1",
+          "title": "Set up frontend build system",
+          "status": "todo"
+        },
+        {
+          "id": "story-4.2",
+          "title": "Migrate D3 visualizations to modern D3",
+          "status": "todo",
+          "notes": "Original used D3 v3 - huge API changes in v4+"
+        },
+        {
+          "id": "story-4.3",
+          "title": "Implement modern chart types",
+          "status": "todo",
+          "notes": "Time-series, hierarchical (flare), group comparisons"
+        },
+        {
+          "id": "story-4.4",
+          "title": "Add responsive design",
+          "status": "todo",
+          "notes": "Original was desktop-only (Windows 7/Server 2012)"
+        }
+      ],
+      "started_date": "2026-12-20T12:18:51.464241",
+      "completed_date": "2026-12-20"
+    },
+    {
+      "id": "epic-5",
+      "title": "Infrastructure & Deployment",
+      "status": "todo",
+      "stories": [
+        {
+          "id": "story-5.1",
+          "title": "Create Docker setup",
+          "status": "todo"
+        },
+        {
+          "id": "story-5.2",
+          "title": "Set up CI/CD",
+          "status": "todo",
+          "notes": "GitHub Actions? GitLab CI?"
+        },
+        {
+          "id": "story-5.3",
+          "title": "Create deployment documentation",
+          "status": "todo"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "What are the target data sources? (Modern EDR? SIEM? Cloud security?)",
+    "Who are the target users? (Security analysts? IT ops? Executives?)",
+    "What's the deployment environment? (On-prem? Cloud? Hybrid?)",
+    "Any specific compliance requirements?",
+    "What's the expected data volume and retention?"
+  ],
+  "requirements": {
+    "data_sources": {
+      "current": [
+        "Microsoft Defender",
+        "Bitdefender"
+      ],
+      "future": [
+        "Plugin architecture for additional AV systems"
+      ],
+      "note": "Must blend multiple AV sources into unified master dataset (not single-source like original)"
+    },
+    "target_users": [
+      "Help Desk",
+      "Security Analysts",
+      "Technical Executives"
+    ],
+    "deployment": {
+      "current": "On-premises",
+      "future": "Cloud (if successful)"
+    },
+    "compliance": {
+      "current": [
+        "HIPAA (3-4 clients)"
+      ],
+      "future": [
+        "PCI-DSS (when clients require it)"
+      ],
+      "note": "HIPAA-aware from start, PCI-DSS when needed"
+    },
+    "data_retention": {
+      "minimum": "1 year",
+      "note": "As long as possible, will handle large data later"
+    }
+  },
+  "decisions": [
+    {
+      "story": "1.1",
+      "decision": "Python with FastAPI",
+      "rationale": "Modern async framework, rich security ecosystem, easier hiring than Rust/Go, good for plugin architecture, HIPAA-friendly with mature security libraries",
+      "date": "2026-12-20T11:17:42.362085",
+      "status": "approved"
+    },
+    {
+      "story": "1.2",
+      "decision": "React + D3 v7",
+      "rationale": "Largest ecosystem for data viz, component model fits plugin architecture, modern UI patterns for technical executives, good D3 v7 integration",
+      "date": "2026-12-20T11:17:42.362092",
+      "status": "approved"
+    },
+    {
+      "story": "1.3",
+      "decision": "PostgreSQL (+ TimescaleDB extension when needed)",
+      "rationale": "Production-ready, HIPAA-friendly, scales well, time-series heavy data benefits from TimescaleDB extension, can start simple and optimize later",
+      "date": "2026-12-20T11:17:42.362093",
+      "status": "approved"
+    },
+    {
+      "story": "1.4",
+      "decision": "Docker Compose (local dev + prod)",
+      "rationale": "Perfect for on-premises deployment, easy to replicate across client environments, documents entire stack, HIPAA-friendly (you control infrastructure), can migrate to K8s later",
+      "date": "2026-12-20T11:17:42.362094",
+      "status": "approved"
+    }
+  ],
+  "epic2_analysis": {
+    "timestamp": "2026-12-20T11:42:45.948502",
+    "data_sources_analyzed": {
+      "microsoft_defender": {
+        "event_sources": {
+          "windows_event_log": {
+            "providers": [
+              "Microsoft-Windows-Windows Defender",
+              "Microsoft-Windows-Windows Defender Firewall"
+            ],
+            "event_ids": {
+              "detection": [
+                1116,
+                1117,
+                1006,
+                1007,
+                1008,
+                1009,
+                1013,
+                1015,
+                1150,
+                5007
+              ],
+              "operational": [
+                1000,
+                1001,
+                1002,
+                1005,
+                1010,
+                1011,
+                1012,
+                1106,
+                1107,
+                1108,
+                1109,
+                1118,
+                1119,
+                1121,
+                1122,
+                1123,
+                1124,
+                1125,
+                1126,
+                5013
+              ],
+              "tamper_protection": [
+                5000,
+                5001,
+                5008,
+                5009
+              ]
+            },
+            "fields": [
+              "code",
+              "provider",
+              "kind",
+              "level",
+              "hostname",
+              "process_pid",
+              "process_name",
+              "action",
+              "threat_id",
+              "threat_name",
+              "path",
+              "user",
+              "raw_message",
+              "security_settings_changed",
+              "real_time_protection_enabled",
+              "signature_version",
+              "product_version",
+              "record_id",
+              "time_created",
+              "version"
+            ],
+            "host_identity": {
+              "fields": [
+                "hostname",
+                "host.name",
+                "host_id"
+              ],
+              "notes": "Uses Windows hostname and potentially host_id from event log"
+            }
+          },
+          "microsoft_defender_av_troubleshoot": {
+            "format": "CSV export",
+            "fields": [
+              "Product",
+              "ProductVersion",
+              "SignatureVersion",
+              "NrtSignatureVersion",
+              "Security intelligence updated",
+              "User Name",
+              "Threat ID",
+              "Threat",
+              "Category ID",
+              "Category",
+              "Direction",
+              "Source process name",
+              "Source process GUID",
+              "Detection Time",
+              "Source Resource",
+              "Destination Resource",
+              "User",
+              "Channel",
+              "Status Code",
+              "Status Code Description",
+              "Severity",
+              "Remediation possible",
+              "Processing Time",
+              "URLInfo",
+              "Process Name",
+              "Signature",
+              "Path",
+              "Company",
+              "ZoneId",
+              "ZoneName",
+              "SHA1",
+              "SHA256",
+              "Action Success",
+              "Action Error",
+              "Action Time",
+              "IDS Name",
+              "Message",
+              "SID",
+              "SID Name"
+            ],
+            "host_identity": {
+              "fields": [
+                "host_name",
+                "User Name"
+              ],
+              "notes": "Uses hostname and user context from Windows"
+            }
+          }
+        },
+        "ingestion_paths": {
+          "local_windows_event_log": {
+            "method": "Windows Event Log (Microsoft-Windows-Windows Defender provider)",
+            "format": "XML event log entries",
+            "access": "wevtapi EvtQuery or Get-WinEvent PowerShell",
+            "notes": "Available on all Windows 10/11 systems with Defender"
+          },
+          "csv_export": {
+            "method": "Microsoft Defender AV troubleshooting CSV export",
+            "format": "CSV with comprehensive detection details",
+            "access": "Manual export or PowerShell automation",
+            "notes": "Most detailed format, includes hashes, process context, remediation actions"
+          },
+          "microsoft_365_security_center": {
+            "method": "API export (if available)",
+            "format": "JSON via Microsoft Graph API",
+            "access": "Requires Microsoft 365 E5 or equivalent licensing",
+            "notes": "Future integration possibility"
+          }
+        }
+      },
+      "bitdefender": {
+        "event_sources": {
+          "gravity_zone_push": {
+            "format": "JSON push notifications via HTTPS POST",
+            "event_types": {
+              "av": "AV detection events (malware detected)",
+              "atc": "Advanced Threat Control (behavioral detection)",
+              "antiexploit": "Exploit detection",
+              "network": "Network intrusion detection",
+              "fw": "Firewall events",
+              "aph": "Anti-phishing events",
+              "uc": "User control events",
+              "dp": "Data protection events",
+              "avc": "AVC (Advanced Threat Control) blocked events",
+              "exchange-malware": "Exchange email malware",
+              "network-sandboxing": "Network sandboxing detections",
+              "ransomware-mitigation": "Ransomware detection",
+              "hd": "Host detection (Mac)",
+              "modules": "Module status events",
+              "registration": "Product registration",
+              "supa-update-status": "SUPA update status",
+              "sva": "Server SVA events",
+              "sva-load": "Server load events",
+              "task-status": "Task status events",
+              "troubleshooting-activity": "Troubleshooting activity",
+              "endpoint-moved-in": "Endpoint moved in",
+              "endpoint-moved-out": "Endpoint moved out",
+              "uninstall": "Uninstall events",
+              "install": "Install events",
+              "hwid-change": "Hardware ID change",
+              "network-monitor": "Network monitoring events",
+              "new-incident": "New incident detection",
+              "security-container-update-available": "Security container updates"
+            },
+            "common_fields": [
+              "computer_name",
+              "computer_fqdn",
+              "computer_ip",
+              "computer_id",
+              "product_installed",
+              "companyId",
+              "module",
+              "_testEvent_"
+            ],
+            "event_specific_fields": {
+              "av": [
+                "malware_name",
+                "malware_type",
+                "file_path",
+                "hash",
+                "final_status",
+                "timestamp"
+              ],
+              "atc": [
+                "detection_name",
+                "detection_attackTechnique",
+                "source_ip",
+                "victim_ip",
+                "local_port"
+              ],
+              "antiexploit": [
+                "detection_action",
+                "detection_threatName",
+                "detection_pid",
+                "detection_exploitTechnique"
+              ],
+              "new-incident": [
+                "detection_name",
+                "attack_types",
+                "severityScore",
+                "incident_id",
+                "process_path",
+                "file_hash_md5",
+                "file_hash_sha256"
+              ]
+            },
+            "host_identity": {
+              "fields": [
+                "computer_id",
+                "computer_name",
+                "computer_fqdn",
+                "endpointId"
+              ],
+              "notes": "Bitdefender uses computer_id (24-char hex) as primary host identifier"
+            }
+          }
+        },
+        "ingestion_paths": {
+          "push_notifications": {
+            "method": "HTTPS POST push notifications from GravityZone",
+            "format": "JSON with nested message field containing event data",
+            "access": "Requires GravityZone API credentials and push notification configuration",
+            "notes": "Real-time event streaming, configurable per module"
+          },
+          "api_polling": {
+            "method": "GravityZone API polling",
+            "format": "JSON via REST API",
+            "access": "Requires API key authentication",
+            "notes": "Alternative to push, may have rate limits"
+          }
+        }
+      }
+    },
+    "host_identity_analysis": {
+      "microsoft_defender": {
+        "primary_identifier": "Windows hostname",
+        "secondary_identifiers": [
+          "host_id",
+          "User Name",
+          "SID"
+        ],
+        "challenges": [
+          "Hostname changes",
+          "No persistent agent GUID",
+          "User context varies"
+        ],
+        "recommendation": "Use Windows hostname as primary, supplement with host_id when available"
+      },
+      "bitdefender": {
+        "primary_identifier": "computer_id (24-char hex)",
+        "secondary_identifiers": [
+          "computer_name",
+          "computer_fqdn",
+          "endpointId",
+          "hwid"
+        ],
+        "challenges": [
+          "computer_id may change on reinstall",
+          "FQDN vs hostname inconsistency"
+        ],
+        "recommendation": "Use computer_id as primary, maintain mapping to hostname/FQDN"
+      },
+      "unified_host_identity": {
+        "strategy": "Create unified host_id system",
+        "approach": [
+          "1. Use computer_id from Bitdefender as canonical identifier",
+          "2. Map Windows hostname to computer_id",
+          "3. Create host_mapping table: {unified_id, bitdefender_id, defender_hostname, last_seen}",
+          "4. Handle host rename/reinstall scenarios"
+        ],
+        "challenges": [
+          "Different identifier formats",
+          "No guaranteed correlation",
+          "Host mobility"
+        ]
+      }
+    },
+    "event_schema_design": {
+      "unified_event_model": {
+        "core_fields": [
+          "event_id (UUID)",
+          "timestamp",
+          "source_system",
+          "source_event_id",
+          "host_id (unified)",
+          "hostname",
+          "ip_address",
+          "user_context",
+          "event_type",
+          "severity",
+          "action_taken",
+          "threat_name",
+          "threat_id",
+          "file_path",
+          "file_hash",
+          "process_context",
+          "raw_payload"
+        ],
+        "source_specific_fields": "JSONB column for source-specific data",
+        "normalization_strategy": "Map common fields, preserve raw payload for forensics"
+      }
+    }
+  },
+  "epic2_decisions": [
+    {
+      "story": "2.1",
+      "decision": "Unified event schema with source-specific JSONB",
+      "rationale": "Defender and Bitdefender have different field names but similar concepts. Use core fields for common data, JSONB for source-specific details.",
+      "date": "2026-12-20T11:42:45.948529"
+    },
+    {
+      "story": "2.2",
+      "decision": "Host identity: Use Bitdefender computer_id as canonical, map Defender hostname",
+      "rationale": "Bitdefender has persistent computer_id (24-char hex). Defender uses hostname which can change. Create host_mapping table.",
+      "date": "2026-12-20T11:42:45.948533"
+    },
+    {
+      "story": "2.3",
+      "decision": "Plugin architecture: Python modules with abstract base class",
+      "rationale": "Each AV source implements EventSourcePlugin ABC. Plugins register via entry_points or config.",
+      "date": "2026-12-20T11:42:45.948535"
+    },
+    {
+      "story": "2.4",
+      "decision": "Migration strategy: TBD - need to know if historical data exists",
+      "rationale": "If MSSQL data exists, need migration scripts. If clean start, focus on new schema.",
+      "date": "2026-12-20T11:42:45.948537",
+      "status": "pending_user_input"
+    },
+    {
+      "story": "2.4",
+      "decision": "Clean start - no migration needed",
+      "rationale": "User confirmed no old data to migrate",
+      "date": "2026-12-20T11:49:06.924396"
+    }
+  ],
+  "epic2_schema_design": {
+    "timestamp": "2026-12-20T11:49:06.924365",
+    "database": "PostgreSQL 15+ with TimescaleDB extension",
+    "tables": {
+      "hosts": {
+        "description": "Canonical host identity registry",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "primary_key": true,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "bitdefender_computer_id",
+            "type": "VARCHAR(24)",
+            "unique": true,
+            "nullable": true,
+            "comment": "Bitdefender's 24-char hex ID"
+          },
+          {
+            "name": "defender_hostname",
+            "type": "VARCHAR(255)",
+            "nullable": true,
+            "comment": "Windows hostname from Defender"
+          },
+          {
+            "name": "fqdn",
+            "type": "VARCHAR(512)",
+            "nullable": true
+          },
+          {
+            "name": "ip_address",
+            "type": "INET",
+            "nullable": true
+          },
+          {
+            "name": "first_seen",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "last_seen",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "os_info",
+            "type": "JSONB",
+            "nullable": true,
+            "comment": "OS details from events"
+          },
+          {
+            "name": "agent_status",
+            "type": "VARCHAR(50)",
+            "nullable": true,
+            "comment": "active, inactive, uninstalled"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_hosts_bd_computer_id",
+            "columns": [
+              "bitdefender_computer_id"
+            ]
+          },
+          {
+            "name": "idx_hosts_defender_hostname",
+            "columns": [
+              "defender_hostname"
+            ]
+          },
+          {
+            "name": "idx_hosts_last_seen",
+            "columns": [
+              "last_seen"
+            ]
+          }
+        ],
+        "notes": "Primary host identity table. Bitdefender computer_id is preferred as canonical identifier."
+      },
+      "events": {
+        "description": "Unified event table - all AV detections and security events",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "primary_key": true,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "host_id",
+            "type": "UUID",
+            "foreign_key": "hosts.id",
+            "nullable": false
+          },
+          {
+            "name": "timestamp",
+            "type": "TIMESTAMP",
+            "nullable": false,
+            "comment": "Event occurrence time"
+          },
+          {
+            "name": "source_system",
+            "type": "VARCHAR(50)",
+            "nullable": false,
+            "comment": "defender, bitdefender, future_sources"
+          },
+          {
+            "name": "source_event_id",
+            "type": "VARCHAR(255)",
+            "nullable": true,
+            "comment": "Original event ID from source"
+          },
+          {
+            "name": "event_type",
+            "type": "VARCHAR(100)",
+            "nullable": false,
+            "comment": "malware_detection, firewall_block, phishing, etc"
+          },
+          {
+            "name": "severity",
+            "type": "VARCHAR(20)",
+            "nullable": true,
+            "comment": "low, medium, high, critical"
+          },
+          {
+            "name": "threat_name",
+            "type": "VARCHAR(500)",
+            "nullable": true
+          },
+          {
+            "name": "threat_id",
+            "type": "VARCHAR(100)",
+            "nullable": true
+          },
+          {
+            "name": "category",
+            "type": "VARCHAR(100)",
+            "nullable": true,
+            "comment": "trojan, ransomware, phishing, exploit, etc"
+          },
+          {
+            "name": "action_taken",
+            "type": "VARCHAR(100)",
+            "nullable": true,
+            "comment": "quarantined, deleted, blocked, allowed"
+          },
+          {
+            "name": "file_path",
+            "type": "TEXT",
+            "nullable": true
+          },
+          {
+            "name": "file_hash_md5",
+            "type": "VARCHAR(32)",
+            "nullable": true
+          },
+          {
+            "name": "file_hash_sha256",
+            "type": "VARCHAR(64)",
+            "nullable": true
+          },
+          {
+            "name": "process_context",
+            "type": "JSONB",
+            "nullable": true,
+            "comment": "Parent process, command line, etc"
+          },
+          {
+            "name": "user_context",
+            "type": "JSONB",
+            "nullable": true,
+            "comment": "Username, SID, domain"
+          },
+          {
+            "name": "network_context",
+            "type": "JSONB",
+            "nullable": true,
+            "comment": "Source/dest IP, ports, protocol"
+          },
+          {
+            "name": "raw_payload",
+            "type": "JSONB",
+            "nullable": true,
+            "comment": "Complete original event data"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_events_host_id",
+            "columns": [
+              "host_id"
+            ]
+          },
+          {
+            "name": "idx_events_timestamp",
+            "columns": [
+              "timestamp"
+            ]
+          },
+          {
+            "name": "idx_events_source_system",
+            "columns": [
+              "source_system"
+            ]
+          },
+          {
+            "name": "idx_events_event_type",
+            "columns": [
+              "event_type"
+            ]
+          },
+          {
+            "name": "idx_events_severity",
+            "columns": [
+              "severity"
+            ]
+          },
+          {
+            "name": "idx_events_threat_name",
+            "columns": [
+              "threat_name"
+            ]
+          },
+          {
+            "name": "idx_events_file_hash_sha256",
+            "columns": [
+              "file_hash_sha256"
+            ]
+          }
+        ],
+        "partitioning": "Consider time-based partitioning if volume exceeds 10M rows",
+        "notes": "Core unified event table. JSONB columns for source-specific data. Raw payload preserved for forensics."
+      },
+      "host_mapping": {
+        "description": "Maps host identifiers across AV systems",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "primary_key": true,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "unified_host_id",
+            "type": "UUID",
+            "foreign_key": "hosts.id",
+            "nullable": false
+          },
+          {
+            "name": "bitdefender_computer_id",
+            "type": "VARCHAR(24)",
+            "nullable": true
+          },
+          {
+            "name": "defender_hostname",
+            "type": "VARCHAR(255)",
+            "nullable": true
+          },
+          {
+            "name": "defender_host_id",
+            "type": "VARCHAR(255)",
+            "nullable": true,
+            "comment": "If available from Defender"
+          },
+          {
+            "name": "mapping_type",
+            "type": "VARCHAR(50)",
+            "nullable": false,
+            "comment": "automatic, manual, conflict"
+          },
+          {
+            "name": "confidence",
+            "type": "VARCHAR(20)",
+            "nullable": true,
+            "comment": "high, medium, low"
+          },
+          {
+            "name": "first_mapped",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "last_verified",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "notes",
+            "type": "TEXT",
+            "nullable": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_host_mapping_unified_id",
+            "columns": [
+              "unified_host_id"
+            ]
+          },
+          {
+            "name": "idx_host_mapping_bd_computer_id",
+            "columns": [
+              "bitdefender_computer_id"
+            ]
+          },
+          {
+            "name": "idx_host_mapping_defender_hostname",
+            "columns": [
+              "defender_hostname"
+            ]
+          }
+        ],
+        "constraints": [
+          "UNIQUE(bitdefender_computer_id) WHERE bitdefender_computer_id IS NOT NULL",
+          "UNIQUE(defender_hostname) WHERE defender_hostname IS NOT NULL"
+        ],
+        "notes": "Handles host identity correlation across AV systems. Tracks mapping confidence and verification."
+      },
+      "event_groups": {
+        "description": "Groups hosts for reporting (replaces original GroupName concept)",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "primary_key": true,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "name",
+            "type": "VARCHAR(255)",
+            "nullable": false,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "TEXT",
+            "nullable": true
+          },
+          {
+            "name": "group_type",
+            "type": "VARCHAR(50)",
+            "nullable": true,
+            "comment": "department, location, client, custom"
+          },
+          {
+            "name": "parent_group_id",
+            "type": "UUID",
+            "foreign_key": "event_groups.id",
+            "nullable": true
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_event_groups_name",
+            "columns": [
+              "name"
+            ]
+          },
+          {
+            "name": "idx_event_groups_parent",
+            "columns": [
+              "parent_group_id"
+            ]
+          }
+        ],
+        "notes": "Hierarchical grouping for reports. Supports original GroupName concept with modern tree structure."
+      },
+      "host_group_membership": {
+        "description": "Many-to-many relationship between hosts and groups",
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "primary_key": true,
+            "default": "gen_random_uuid()"
+          },
+          {
+            "name": "host_id",
+            "type": "UUID",
+            "foreign_key": "hosts.id",
+            "nullable": false
+          },
+          {
+            "name": "group_id",
+            "type": "UUID",
+            "foreign_key": "event_groups.id",
+            "nullable": false
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP",
+            "default": "NOW()"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_host_group_membership_host",
+            "columns": [
+              "host_id"
+            ]
+          },
+          {
+            "name": "idx_host_group_membership_group",
+            "columns": [
+              "group_id"
+            ]
+          }
+        ],
+        "constraints": [
+          "UNIQUE(host_id, group_id)"
+        ],
+        "notes": "Allows hosts to belong to multiple groups for flexible reporting."
+      }
+    },
+    "timescale_db_strategy": {
+      "description": "TimescaleDB extension for time-series optimization",
+      "approach": [
+        "1. Convert events table to hypertable partitioned on timestamp",
+        "2. Create continuous aggregates for common time-series queries",
+        "3. Retention policy: 1 year minimum, configurable per client",
+        "4. Compression policy: compress chunks older than 30 days"
+      ],
+      "example_queries": [
+        "SELECT time_bucket('1 day', timestamp) AS day, COUNT(*) FROM events GROUP BY day",
+        "SELECT host_id, time_bucket('1 hour', timestamp) AS hour, COUNT(*) FROM events WHERE severity = 'critical' GROUP BY host_id, hour"
+      ]
+    },
+    "migration_strategy": {
+      "status": "clean_start",
+      "notes": "No historical data to migrate. Focus on clean schema design.",
+      "future_considerations": [
+        "If MSSQL data appears later, create migration scripts",
+        "Consider PostgreSQL foreign data wrapper for legacy MSSQL access during transition"
+      ]
+    }
+  },
+  "epic3_progress": {
+    "timestamp": "2026-12-20T12:03:08.605854",
+    "completed_stories": [
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4"
+    ],
+    "in_progress_stories": [],
+    "decisions": [
+      {
+        "story": "3.4",
+        "decision": "JWT authentication with in-memory user store (upgrade to database later)",
+        "rationale": "Standard approach for API-based systems, works well with plugin architecture",
+        "date": "2026-12-20T12:03:08.605856"
+      },
+      {
+        "story": "3.2",
+        "decision": "Implemented plugin architecture for AV data sources",
+        "rationale": "Allows easy addition of new AV vendors, separates parsing logic from core application",
+        "date": "2026-12-20T12:15:56.391218"
+      },
+      {
+        "story": "3.3",
+        "decision": "Added database integration for all API endpoints",
+        "rationale": "Replaces in-memory storage with proper database persistence",
+        "date": "2026-12-20T12:15:56.391221"
+      },
+      {
+        "story": "3.4",
+        "decision": "Completed JWT authentication with in-memory user store",
+        "rationale": "Sufficient for MVP, can upgrade to database-backed users later",
+        "date": "2026-12-20T12:18:51.464240"
+      }
+    ],
+    "last_updated": "2026-12-20T12:18:51.464238"
+  },
+  "epic4_progress": {
+    "completed_stories": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "in_progress_stories": [],
+    "last_updated": "2026-12-20T12:45:00Z",
+    "decisions": [
+      {
+        "story": "4.1",
+        "decision": "React + TypeScript frontend with Create React App",
+        "rationale": "Modern React development with type safety and excellent tooling",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.2",
+        "decision": "D3.js and Recharts for data visualization",
+        "rationale": "D3 for custom network graphs, Recharts for standard charts",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.3",
+        "decision": "Component-based architecture with React Router",
+        "rationale": "Modular components for Dashboard, Events, Hosts, Groups, Login",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.4",
+        "decision": "API client with axios and JWT authentication",
+        "rationale": "Proper HTTP client with interceptors for auth handling",
+        "date": "2026-12-20"
+      }
+    ]
+  },
+  "last_updated": "2026-12-20T12:45:00Z",
+  "epic-4_progress": {
+    "completed_stories": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "in_progress_stories": [],
+    "last_updated": "2026-12-20T12:45:00Z",
+    "decisions": [
+      {
+        "story": "4.1",
+        "decision": "React + TypeScript frontend with Create React App",
+        "rationale": "Modern React development with type safety and excellent tooling",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.2",
+        "decision": "D3.js and Recharts for data visualization",
+        "rationale": "D3 for custom network graphs, Recharts for standard charts",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.3",
+        "decision": "Component-based architecture with React Router",
+        "rationale": "Modular components for Dashboard, Events, Hosts, Groups, Login",
+        "date": "2026-12-20"
+      },
+      {
+        "story": "4.4",
+        "decision": "API client with axios and JWT authentication",
+        "rationale": "Proper HTTP client with interceptors for auth handling",
+        "date": "2026-12-20"
+      }
+    ]
+  }
+}
