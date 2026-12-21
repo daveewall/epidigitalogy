@@ -160,7 +160,7 @@ function processEventDataForNetwork(events: SecurityEvent[]) {
 }
 
 function generateLinksFromEvents(events: SecurityEvent[]) {
-  const links = [];
+  const links: Array<{source: string, target: string, value: number}> = [];
   const eventCounts = new Map<string, number>();
   
   events.forEach(event => {
