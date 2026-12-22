@@ -2,19 +2,21 @@
 Events API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends, Query, BackgroundTasks
+from uuid import UUID
+from sqlalchemy import func
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, asc, and_, or_
-from ..models.database import Event, Host, get_db_session
+from ..models.database import Event, Host, get_db_session, get_db
 from ..services.ingestion import ingestion_service
 from ..config import settings
 
 router = APIRouter()
 
 class EventBase(BaseModel):
-    host_id: str
+    host_id: UUID
     timestamp: datetime
     source_system: str
     event_type: str
@@ -31,7 +33,7 @@ class EventCreate(EventBase):
     pass
 
 class EventResponse(EventBase):
-    id: str
+    id: UUID
     created_at: datetime
     
     class Config:
@@ -51,7 +53,7 @@ async def get_events(
     severity: Optional[str] = None,
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get events with filtering and pagination"""
     try:
@@ -84,7 +86,7 @@ async def get_events(
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.get("/{event_id}", response_model=EventResponse)
-async def get_event(event_id: str, db: Session = Depends(get_db_session)):
+async def get_event(event_id: str, db: Session = Depends(get_db)):
     """Get a specific event by ID"""
     try:
         event = db.query(Event).filter(Event.id == event_id).first()
@@ -117,7 +119,7 @@ async def ingest_events(request: EventIngestRequest, background_tasks: Backgroun
         raise HTTPException(status_code=500, detail=f"Ingestion error: {str(e)}")
 
 @router.post("/", response_model=EventResponse)
-async def create_event(event: EventCreate, db: Session = Depends(get_db_session)):
+async def create_event(event: EventCreate, db: Session = Depends(get_db)):
     """Create a new event"""
     try:
         # Create event in database
@@ -135,7 +137,7 @@ async def create_event(event: EventCreate, db: Session = Depends(get_db_session)
 async def get_event_statistics(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get event statistics"""
     try:

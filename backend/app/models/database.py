@@ -123,3 +123,10 @@ def get_db_session(database_url: str):
     engine = get_db_engine(database_url)
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     return SessionLocal()
+def get_db():
+    from ..config import settings
+    s = get_db_session(settings.database_url)
+    try:
+        yield s
+    finally:
+        s.close()

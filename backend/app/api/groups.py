@@ -2,12 +2,14 @@
 Event Groups API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends
+from uuid import UUID
+from sqlalchemy import func
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, asc
-from ..models.database import EventGroup, HostGroupMembership, Host, get_db_session
+from ..models.database import EventGroup, HostGroupMembership, Host, get_db_session, get_db
 
 router = APIRouter()
 
@@ -15,13 +17,13 @@ class GroupBase(BaseModel):
     name: str
     description: Optional[str] = None
     group_type: Optional[str] = None
-    parent_group_id: Optional[str] = None
+    parent_group_id: Optional[UUID] = None
 
 class GroupCreate(GroupBase):
     pass
 
 class GroupResponse(GroupBase):
-    id: str
+    id: UUID
     created_at: datetime
     updated_at: datetime
     
@@ -32,7 +34,7 @@ class GroupResponse(GroupBase):
 async def get_groups(
     skip: int = 0, 
     limit: int = 100,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get all event groups"""
     try:
@@ -51,7 +53,7 @@ async def get_groups(
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.get("/{group_id}", response_model=GroupResponse)
-async def get_group(group_id: str, db: Session = Depends(get_db_session)):
+async def get_group(group_id: str, db: Session = Depends(get_db)):
     """Get a specific group by ID"""
     try:
         group = db.query(EventGroup).filter(EventGroup.id == group_id).first()
@@ -63,7 +65,7 @@ async def get_group(group_id: str, db: Session = Depends(get_db_session)):
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.post("/", response_model=GroupResponse)
-async def create_group(group: GroupCreate, db: Session = Depends(get_db_session)):
+async def create_group(group: GroupCreate, db: Session = Depends(get_db)):
     """Create a new event group"""
     try:
         # Create group in database
@@ -82,7 +84,7 @@ async def get_group_hosts(
     group_id: str, 
     skip: int = 0, 
     limit: int = 100,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get hosts in a specific group"""
     try:
@@ -108,7 +110,7 @@ async def get_group_hosts(
 async def add_host_to_group(
     group_id: str, 
     host_id: str, 
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Add a host to a group"""
     try:
@@ -144,7 +146,7 @@ async def add_host_to_group(
 async def remove_host_from_group(
     group_id: str, 
     host_id: str, 
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Remove a host from a group"""
     try:

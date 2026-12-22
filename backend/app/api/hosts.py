@@ -2,12 +2,14 @@
 Hosts API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends, Query
+from uuid import UUID
+from sqlalchemy import func
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, asc, or_
-from ..models.database import Host, Event, HostGroupMembership, get_db_session
+from ..models.database import Host, Event, HostGroupMembership, get_db_session, get_db
 
 router = APIRouter()
 
@@ -23,7 +25,7 @@ class HostCreate(HostBase):
     pass
 
 class HostResponse(HostBase):
-    id: str
+    id: UUID
     first_seen: datetime
     last_seen: datetime
     created_at: datetime
@@ -37,7 +39,7 @@ async def get_hosts(
     skip: int = 0,
     limit: int = 100,
     search: Optional[str] = None,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get hosts with pagination and search"""
     try:
@@ -67,7 +69,7 @@ async def get_hosts(
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.get("/{host_id}", response_model=HostResponse)
-async def get_host(host_id: str, db: Session = Depends(get_db_session)):
+async def get_host(host_id: str, db: Session = Depends(get_db)):
     """Get a specific host by ID"""
     try:
         host = db.query(Host).filter(Host.id == host_id).first()
@@ -83,7 +85,7 @@ async def get_host_events(
     host_id: str, 
     skip: int = 0, 
     limit: int = 100,
-    db: Session = Depends(get_db_session)
+    db: Session = Depends(get_db)
 ):
     """Get events for a specific host"""
     try:
@@ -103,7 +105,7 @@ async def get_host_events(
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.get("/{host_id}/groups")
-async def get_host_groups(host_id: str, db: Session = Depends(get_db_session)):
+async def get_host_groups(host_id: str, db: Session = Depends(get_db)):
     """Get groups that a host belongs to"""
     try:
         # Check if host exists
@@ -126,7 +128,7 @@ async def get_host_groups(host_id: str, db: Session = Depends(get_db_session)):
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @router.post("/", response_model=HostResponse)
-async def create_host(host: HostCreate, db: Session = Depends(get_db_session)):
+async def create_host(host: HostCreate, db: Session = Depends(get_db)):
     """Create a new host"""
     try:
         # Create host in database
