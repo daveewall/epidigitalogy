@@ -6,9 +6,10 @@ from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, asc, and_, or_
+from sqlalchemy import desc, asc, and_, or_, func
 from ..models.database import Event, Host, get_db_session
 from ..services.ingestion import ingestion_service
+from ..services.database import DatabaseService
 from ..config import settings
 
 router = APIRouter()
@@ -80,6 +81,8 @@ async def get_events(
         
         return events
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -92,6 +95,8 @@ async def get_event(event_id: str, db: Session = Depends(get_db_session)):
             raise HTTPException(status_code=404, detail="Event not found")
         return event
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -105,14 +110,20 @@ async def ingest_events(request: EventIngestRequest, background_tasks: Backgroun
             request.events
         )
         
-        # TODO: Save to database
-        # For now, just return the processed events
+        # Save to database
+        if unified_events:
+            db_service = DatabaseService()
+            saved_count = db_service.save_events(unified_events)
+        
         return {
             "message": f"Processed {len(unified_events)} events from {request.source_system}",
             "processed_events": len(unified_events),
+            "saved_events": saved_count if unified_events else 0,
             "source_system": request.source_system
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ingestion error: {str(e)}")
 
@@ -128,6 +139,8 @@ async def create_event(event: EventCreate, db: Session = Depends(get_db_session)
         
         return db_event
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -172,5 +185,7 @@ async def get_event_statistics(
             "by_type": {event_type: count for event_type, count in type_counts}
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")

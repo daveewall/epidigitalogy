@@ -63,6 +63,8 @@ async def get_hosts(
         
         return hosts
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -75,6 +77,8 @@ async def get_host(host_id: str, db: Session = Depends(get_db_session)):
             raise HTTPException(status_code=404, detail="Host not found")
         return host
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -99,6 +103,8 @@ async def get_host_events(
         
         return events
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -122,6 +128,8 @@ async def get_host_groups(host_id: str, db: Session = Depends(get_db_session)):
         
         return groups
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -137,5 +145,7 @@ async def create_host(host: HostCreate, db: Session = Depends(get_db_session)):
         
         return db_host
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")

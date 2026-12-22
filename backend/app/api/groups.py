@@ -47,6 +47,8 @@ async def get_groups(
         
         return groups
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -59,6 +61,8 @@ async def get_group(group_id: str, db: Session = Depends(get_db_session)):
             raise HTTPException(status_code=404, detail="Group not found")
         return group
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -74,6 +78,8 @@ async def create_group(group: GroupCreate, db: Session = Depends(get_db_session)
         
         return db_group
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -101,6 +107,8 @@ async def get_group_hosts(
         
         return hosts
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -137,6 +145,8 @@ async def add_host_to_group(
         
         return {"message": "Host added to group successfully"}
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
@@ -162,5 +172,7 @@ async def remove_host_from_group(
         
         return {"message": "Host removed from group successfully"}
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
