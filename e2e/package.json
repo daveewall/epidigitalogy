@@ -1,0 +1,13 @@
+{
+  "name": "epidigitalogy-e2e",
+  "private": true,
+  "description": "Headless browser checks used by `make verify`",
+  "scripts": {
+    "test": "playwright test",
+    "install-browser": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^22.0.0"
+  }
+}

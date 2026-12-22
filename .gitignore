@@ -1,0 +1,17 @@
+# verify loop output (screenshots, logs, reports)
+artifacts/
+.verify/
+
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/venv/
+backend/.env
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/build/
+frontend/.env
+e2e/test-results/
