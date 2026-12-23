@@ -1,19 +1,48 @@
 """
 Demo data generator for testing the system
+
+Sends sample events to the running backend's ingest API, so they land in
+whichever database the app is using. Start the backend first. Each run adds
+another batch of events.
+
+Set API_URL if the backend is not on http://localhost:8000.
 """
 import json
-import random
-import asyncio
-from datetime import datetime, timedelta
-from typing import List, Dict, Any
-import sys
 import os
+import random
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List
 
-# Add the backend app to the path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
+API_URL = os.environ.get("API_URL", "http://localhost:8000").rstrip("/")
+DEMO_DIR = Path(__file__).resolve().parent / "demo_data"
 
-from app.plugins.manager import plugin_manager
-from app.services.ingestion import ingestion_service
+
+class IngestError(Exception):
+    """The backend did not store the demo events"""
+
+
+def ingest(source_system: str, events: List[Dict[str, Any]]) -> int:
+    """Send events to the backend and return how many it saved"""
+    request = urllib.request.Request(
+        f"{API_URL}/api/events/ingest",
+        data=json.dumps({"source_system": source_system, "events": events}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            saved = json.load(response)["saved_events"]
+    except urllib.error.HTTPError as e:
+        raise IngestError(f"Backend returned {e.code}: {e.read().decode(errors='replace')}") from e
+    except OSError as e:
+        raise IngestError(f"Could not reach the backend at {API_URL} ({e}). Is it running?") from e
+    if saved != len(events):
+        raise IngestError(f"Backend saved only {saved} of {len(events)} {source_system} events")
+    return saved
+
 
 class DemoDataGenerator:
     """Generate demo data for testing"""
@@ -48,7 +77,7 @@ class DemoDataGenerator:
                 },
                 "EventData": {
                     "Data": {
-                        "Threat Name": {"@Attributes": {"#text": threat_name}} if threat_name else {},
+                        **({"Threat Name": {"@Attributes": {"#text": threat_name}}} if threat_name else {}),
                         "Path": {"@Attributes": {"#text": f"C:\\Users\\Test\\Downloads\\file_{i}.exe"}},
                         "Action Taken": {"@Attributes": {"#text": random.choice(["Quarantined", "Removed", "Allowed"])}},
                         "User Name": {"@Attributes": {"#text": f"user{i}@domain.com"}}
@@ -89,62 +118,41 @@ class DemoDataGenerator:
         
         return events
     
-    async def generate_all_events(self):
-        """Generate and process all demo events"""
-        print("🎭 Generating demo data...")
-        
-        # Process Defender events
-        print("🛡️  Processing Microsoft Defender events...")
-        defender_unified = await ingestion_service.process_defender_events(self.defender_events)
-        print(f"   ✅ Processed {len(defender_unified)} Defender events")
-        
-        # Process Bitdefender events
-        print("🔒 Processing Bitdefender events...")
-        bitdefender_unified = await ingestion_service.process_bitdefender_events(self.bitdefender_events)
-        print(f"   ✅ Processed {len(bitdefender_unified)} Bitdefender events")
-        
-        # Save to files for inspection
-        self._save_demo_data(defender_unified, bitdefender_unified)
-        
-        return defender_unified, bitdefender_unified
-    
-    def _save_demo_data(self, defender_events, bitdefender_events):
-        """Save demo data to files for inspection"""
-        demo_dir = "/projects/epidigitalogy-modern/demo_data"
-        os.makedirs(demo_dir, exist_ok=True)
-        
-        # Save Defender events
-        with open(f"{demo_dir}/defender_events.json", 'w') as f:
-            json.dump([event.dict() for event in defender_events], f, indent=2, default=str)
-        
-        # Save Bitdefender events
-        with open(f"{demo_dir}/bitdefender_events.json", 'w') as f:
-            json.dump([event.dict() for event in bitdefender_events], f, indent=2, default=str)
-        
-        # Save summary
-        summary = {
-            "generated_at": datetime.now().isoformat(),
-            "defender_events": len(defender_events),
-            "bitdefender_events": len(bitdefender_events),
-            "total_events": len(defender_events) + len(bitdefender_events)
-        }
-        
-        with open(f"{demo_dir}/summary.json", 'w') as f:
-            json.dump(summary, f, indent=2)
-        
-        print(f"💾 Demo data saved to {demo_dir}/")
+    def load(self) -> int:
+        """Send all demo events to the backend and return how many were saved"""
+        print(f"🎭 Loading demo data into {API_URL}...")
+        self._save_demo_data()
 
-async def main():
+        defender_saved = ingest("microsoft_defender", self.defender_events)
+        print(f"   ✅ Saved {defender_saved} Microsoft Defender events")
+
+        bitdefender_saved = ingest("bitdefender", self.bitdefender_events)
+        print(f"   ✅ Saved {bitdefender_saved} Bitdefender events")
+
+        return defender_saved + bitdefender_saved
+
+    def _save_demo_data(self):
+        """Save the raw demo events to files for inspection"""
+        DEMO_DIR.mkdir(exist_ok=True)
+        for name, events in (
+            ("defender_events", self.defender_events),
+            ("bitdefender_events", self.bitdefender_events),
+        ):
+            (DEMO_DIR / f"{name}.json").write_text(json.dumps(events, indent=2))
+
+
+def main() -> int:
     """Generate demo data"""
-    generator = DemoDataGenerator()
-    defender_events, bitdefender_events = await generator.generate_all_events()
-    
-    print("\n🎉 Demo data generation complete!")
-    print(f"📊 Summary:")
-    print(f"   Microsoft Defender events: {len(defender_events)}")
-    print(f"   Bitdefender events: {len(bitdefender_events)}")
-    print(f"   Total events: {len(defender_events) + len(bitdefender_events)}")
-    print(f"\n📁 Files saved to: /projects/epidigitalogy-modern/demo_data/")
+    try:
+        total = DemoDataGenerator().load()
+    except IngestError as e:
+        print(f"❌ Demo data was not loaded. {e}", file=sys.stderr)
+        return 1
+
+    print(f"🎉 Saved {total} events. Refresh the dashboard to see them.")
+    print(f"📁 Raw events: {DEMO_DIR}/")
+    return 0
+
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(main())
