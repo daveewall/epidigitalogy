@@ -2,6 +2,7 @@
 Hosts API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends, Query
+from uuid import UUID
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
@@ -23,7 +24,7 @@ class HostCreate(HostBase):
     pass
 
 class HostResponse(HostBase):
-    id: str
+    id: UUID
     first_seen: datetime
     last_seen: datetime
     created_at: datetime
