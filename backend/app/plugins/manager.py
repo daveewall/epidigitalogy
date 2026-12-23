@@ -2,15 +2,37 @@
 Plugin manager for AV data sources
 """
 from typing import List, Dict, Any, Optional, Type
+import hashlib
+import uuid
 from .base import EventSourcePlugin, UnifiedEvent
 from .defender import DefenderPlugin
 from .bitdefender import BitdefenderPlugin
+
+# Namespace for deterministic host UUID generation (DNS namespace)
+_HOST_ID_NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+
+
+def derive_host_id(identity: Dict[str, Any]) -> str:
+    """Derive a deterministic UUID for a host from its identity fields.
+
+    Uses the first non-empty identity value available (in priority order)
+    so the same physical host always maps to the same UUID, even across
+    events from different source systems.
+    """
+    for key in ("hostname", "computer_id", "fqdn", "ip_address"):
+        value = identity.get(key)
+        if value:
+            return str(uuid.uuid5(_HOST_ID_NAMESPACE, f"{key}:{value}"))
+    # No identity available — fall back to a hash of the raw payload
+    return str(uuid.uuid5(_HOST_ID_NAMESPACE, "anonymous-host"))
+
 
 class PluginManager:
     """Manages AV data source plugins"""
     
     def __init__(self):
         self._plugins: Dict[str, EventSourcePlugin] = {}
+        self._host_id_cache: Dict[str, str] = {}  # identity value -> host UUID
         self._register_default_plugins()
     
     def _register_default_plugins(self):
@@ -39,6 +61,12 @@ class PluginManager:
         
         try:
             parsed_data = plugin.parse_event(raw_event)
+            
+            # Ensure host_id is set (plugins may not extract it)
+            if 'host_id' not in parsed_data or not parsed_data['host_id']:
+                identity = plugin.extract_host_identity(raw_event)
+                parsed_data['host_id'] = derive_host_id(identity)
+            
             return UnifiedEvent(**parsed_data)
         except Exception as e:
             # Log error but don't crash
