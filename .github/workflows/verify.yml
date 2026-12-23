@@ -1,0 +1,56 @@
+name: verify
+
+# Runs the same `make verify` Inky runs, on every PR into the rewrite branch,
+# and uploads screenshots + logs so they can be checked from GitHub.
+on:
+  pull_request:
+    branches: [upgrade-2026]
+  push:
+    branches: [upgrade-2026]
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"   # pinned backend deps don't build on 3.13+
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+
+      - name: Install dependencies
+        run: make deps
+
+      - name: Install Chromium for Playwright
+        run: cd e2e && npx playwright install --with-deps chromium
+
+      - name: make verify
+        run: make verify
+
+      - name: Show summary on the run page
+        if: always()
+        run: |
+          if [ -f artifacts/summary.md ]; then cat artifacts/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-artifacts
+          path: artifacts/
+          retention-days: 14
