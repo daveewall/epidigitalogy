@@ -7,8 +7,8 @@ pydantic==2.5.0
 pydantic-settings==2.1.0
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+bcrypt<4.1
 python-multipart==0.0.6
 httpx==0.25.2
 pytest==7.4.3
 pytest-asyncio==0.21.1
-bcrypt==4.0.1  # passlib 1.7.4 breaks with bcrypt>=4.1 (login 500)

@@ -178,6 +178,22 @@
           "status": "todo"
         }
       ]
+    },
+    {
+      "id": "epic-tech-debt",
+      "title": "Technical Debt & Refactoring",
+      "status": "active",
+      "stories": [
+        {
+          "id": "story-td-1",
+          "title": "Replace UUID workaround with proper TypeDecorator",
+          "status": "todo",
+          "notes": "Current fix uses default=lambda: str(uuid.uuid4()) which bakes string-ification into model definitions. This works for SQLite but means we're lying about the data model on PostgreSQL where native UUID works correctly. The proper fix is a SQLAlchemy TypeDecorator for UUID_TYPE with a custom bind_processor that handles SQLite specifically. This is dialect-aware by design, keeps model definitions clean (default=uuid.uuid4 works on both), and allows deleting the _before_flush listener entirely. ~15 lines of code vs the current 6-line patch.",
+          "priority": "medium",
+          "discovered": "2026-12-22",
+          "discovered_by": "@tester, confirmed by @artist"
+        }
+      ]
     }
   ],
   "open_questions": [

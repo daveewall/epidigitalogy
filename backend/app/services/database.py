@@ -16,7 +16,7 @@ class DatabaseService:
     def get_session(self) -> Session:
         """Get database session"""
         from ..models.database import get_db_session
-        return get_db_session(self.database_url)
+        return get_db_session()
     
     def save_events(self, events: List[Any]) -> int:
         """Save unified events to database"""

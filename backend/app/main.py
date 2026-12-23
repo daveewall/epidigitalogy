@@ -4,6 +4,7 @@ Epidigitalogy Modern - Backend Application
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
+from .models.database import Base, get_db_engine
 
 app = FastAPI(
     title="Epidigitalogy Modern API",
@@ -19,6 +20,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.on_event("startup")
+async def startup_event():
+    """Create database tables on startup (SQLite fallback path)"""
+    from .models.database import _DATABASE_URL
+    if _DATABASE_URL.startswith("sqlite"):
+        Base.metadata.create_all(bind=get_db_engine())
 
 @app.get("/")
 async def root():
