@@ -192,6 +192,33 @@
           "priority": "medium",
           "discovered": "2026-12-22",
           "discovered_by": "@tester, confirmed by @artist"
+        },
+        {
+          "id": "story-td-2",
+          "title": "Add port-collision guard to start-dev.sh",
+          "status": "todo",
+          "notes": "If :3000 or :8000 is already occupied, start-dev.sh either dies or silently leaves a stale server running. This caused the ghost-inode problem earlier today. Add pre-flight check that kills any process on the target ports before starting. Use lsof -ti:PORT or ss -ltnp to detect and kill stale processes.",
+          "priority": "high",
+          "discovered": "2026-12-24",
+          "discovered_by": "@tester"
+        },
+        {
+          "id": "story-td-3",
+          "title": "Fix process-group cleanup in start-dev.sh trap",
+          "status": "todo",
+          "notes": "Current trap only kills direct children. Uvicorn with --reload spawns a reloader + worker process group; killing the parent can orphan the workers. This is how we ended up with the ghost-inode backend. Use setsid to start the backend in a new session, then kill the process group with kill -- -PGID, or use pkill -P to kill child processes.",
+          "priority": "high",
+          "discovered": "2026-12-24",
+          "discovered_by": "@tester"
+        },
+        {
+          "id": "story-td-4",
+          "title": "Add DELETE /api/groups/{id} endpoint",
+          "status": "todo",
+          "notes": "No group-delete endpoint exists. The qa-dup-test group created during QA testing cannot be cleaned up. Add DELETE endpoint that removes the group and any host_group_membership entries. Consider cascade behavior for child groups if hierarchical grouping is used.",
+          "priority": "medium",
+          "discovered": "2026-12-24",
+          "discovered_by": "@tester"
         }
       ]
     }
