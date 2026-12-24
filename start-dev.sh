@@ -1,96 +1,70 @@
 #!/bin/bash
+# EpiDigitalogy Modern - Start Development Environment
+# This script starts both backend and frontend for local development
 
-# Epidigitalogy Modern - Startup Script
-# This script starts both the backend and frontend development servers
+set -e
 
-echo "🚀 Starting Epidigitalogy Modern..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKEND_DIR="$SCRIPT_DIR/backend"
+FRONTEND_DIR="$SCRIPT_DIR/frontend"
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+echo "🚀 Starting EpiDigitalogy Modern Development Environment"
+echo "=================================================="
 
-# Function to check if a command exists
-command_exists() {
-    command -v "$1" >/dev/null 2>&1
-}
-
-# Check prerequisites
-echo "📋 Checking prerequisites..."
-
-if ! command_exists python3; then
-    echo -e "${RED}❌ Python 3 is not installed${NC}"
-    exit 1
+# Check if database exists and has data
+DB_PATH="$SCRIPT_DIR/epidigitalogy.db"
+if [ ! -f "$DB_PATH" ]; then
+    echo "📦 Database not found. Initializing..."
+    cd "$BACKEND_DIR"
+    export DATABASE_URL="sqlite:///../epidigitalogy.db"
+    "$BACKEND_DIR/.venv/bin/python" -c "
+from app.models.database import Base, get_db_engine
+engine = get_db_engine()
+Base.metadata.create_all(bind=engine)
+print('✅ Database tables created')
+"
 fi
 
-if ! command_exists node; then
-    echo -e "${RED}❌ Node.js is not installed${NC}"
-    exit 1
+# Check if database has demo data
+DB_SIZE=$(stat -f%z "$DB_PATH" 2>/dev/null || stat -c%s "$DB_PATH" 2>/dev/null || echo 0)
+if [ "$DB_SIZE" -lt 10000 ]; then
+    echo "📊 Database appears empty. Populating with demo data..."
+    cd "$SCRIPT_DIR"
+    export DATABASE_URL="sqlite:///./epidigitalogy.db"
+    "$BACKEND_DIR/.venv/bin/python" populate_demo_db.py
 fi
 
-echo -e "${GREEN}✅ Prerequisites check passed${NC}"
+echo ""
+echo "🔧 Starting backend server on http://127.0.0.1:8000"
+echo "   Database: $DB_PATH"
+echo ""
 
-# Setup backend
-echo "🔧 Setting up backend..."
-cd backend
-
-if [ ! -d "venv" ]; then
-    echo "📦 Creating Python virtual environment..."
-    python3 -m venv venv
-fi
-
-echo "🐍 Activating virtual environment..."
-source venv/bin/activate
-
-echo "📚 Installing Python dependencies..."
-pip install -r requirements.txt
-
-echo "🗄️  Setting up database..."
-# Note: You need to set up PostgreSQL separately
-echo -e "${YELLOW}⚠️  Make sure PostgreSQL is running and configured${NC}"
-
-echo -e "${GREEN}✅ Backend setup complete${NC}"
-
-# Setup frontend
-echo "🎨 Setting up frontend..."
-cd ../frontend
-
-echo "📦 Installing Node.js dependencies..."
-npm install
-
-echo -e "${GREEN}✅ Frontend setup complete${NC}"
-
-# Start services
-echo "🚀 Starting services..."
-
-# Start backend in background
-echo "🔧 Starting backend server..."
-cd ../backend
-source venv/bin/activate
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 &
+# Start backend
+cd "$BACKEND_DIR"
+export DATABASE_URL="sqlite:///../epidigitalogy.db"
+"$BACKEND_DIR/.venv/bin/python" -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload &
 BACKEND_PID=$!
 
-# Wait for backend to start
-echo "⏳ Waiting for backend to start..."
-sleep 5
+sleep 3
+
+echo "🎨 Starting frontend server on http://127.0.0.1:3000"
+echo ""
 
 # Start frontend
-echo "🎨 Starting frontend server..."
-cd ../frontend
+cd "$FRONTEND_DIR"
 npm start &
 FRONTEND_PID=$!
 
 echo ""
-echo -e "${GREEN}🎉 Epidigitalogy Modern is starting!${NC}"
+echo "✅ Development environment ready!"
+echo "=================================================="
+echo "Backend:  http://127.0.0.1:8000"
+echo "Frontend: http://127.0.0.1:3000"
+echo "API Docs: http://127.0.0.1:8000/docs"
 echo ""
-echo "📱 Frontend: http://localhost:3000"
-echo "🔧 Backend API: http://localhost:8000"
-echo "📚 API Documentation: http://localhost:8000/docs"
-echo ""
-echo "🛑 To stop all services, press Ctrl+C"
-echo ""
+echo "Press Ctrl+C to stop both servers"
+echo "=================================================="
 
-# Wait for both processes
-trap 'kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit' INT TERM
-wait $BACKEND_PID $FRONTEND_PID
+# Wait for background processes
+trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit" INT TERM
+wait

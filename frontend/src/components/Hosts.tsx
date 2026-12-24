@@ -18,10 +18,6 @@ const Hosts: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    fetchHosts();
-  }, [searchTerm]);
-
   const fetchHosts = async () => {
     try {
       const params = new URLSearchParams();
@@ -36,6 +32,11 @@ const Hosts: React.FC = () => {
       console.error('Error fetching hosts:', err);
     }
   };
+
+  useEffect(() => {
+    fetchHosts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   if (loading) return <div className="loading">Loading hosts...</div>;
   if (error) return <div className="error">{error}</div>;
