@@ -1,4 +1,4 @@
-# Epidigitalogy Modern
+# Epidigitalogy
 
 A modern security monitoring dashboard that replaces the legacy 2013-era ASP.NET application with a clean, scalable architecture.
 
@@ -118,7 +118,7 @@ python generate_demo_data.py
 ### Project Structure
 
 ```
-epidigitalogy-modern/
+epidigitalogy/
 ├── backend/                 # FastAPI backend
 │   ├── app/
 │   │   ├── api/            # API endpoints
@@ -223,4 +223,4 @@ This project is licensed under the MIT License.
 
 ---
 
-**Epidigitalogy Modern** - Bridging 11 years of evolution in security monitoring technology.
+**Epidigitalogy** - Bridging 11 years of evolution in security monitoring technology.
