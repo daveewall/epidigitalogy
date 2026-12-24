@@ -2,6 +2,7 @@
 Event Groups API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends
+from uuid import UUID
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
@@ -15,13 +16,13 @@ class GroupBase(BaseModel):
     name: str
     description: Optional[str] = None
     group_type: Optional[str] = None
-    parent_group_id: Optional[str] = None
+    parent_group_id: Optional[UUID] = None
 
 class GroupCreate(GroupBase):
     pass
 
 class GroupResponse(GroupBase):
-    id: str
+    id: UUID
     created_at: datetime
     updated_at: datetime
     

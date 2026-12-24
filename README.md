@@ -56,6 +56,8 @@ npm start
 
 ### 4. Generate Demo Data
 
+With the backend running, this adds 80 sample events through its API:
+
 ```bash
 python generate_demo_data.py
 ```

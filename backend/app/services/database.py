@@ -1,11 +1,13 @@
 """
 Database service for managing database operations
 """
+import ipaddress
 from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, asc
 from ..models.database import Host, Event, HostMapping, EventGroup, HostGroupMembership, User
 from ..config import settings
+from ..plugins.manager import plugin_manager
 
 class DatabaseService:
     """Service for database operations"""
@@ -26,7 +28,7 @@ class DatabaseService:
             db_events = []
             for event in events:
                 # First, ensure host exists
-                host = self._get_or_create_host(session, event.host_id, event.raw_payload)
+                host = self._get_or_create_host(session, event.host_id, event.source_system, event.raw_payload)
                 
                 # Create event
                 db_event = Event(
@@ -62,7 +64,7 @@ class DatabaseService:
         finally:
             session.close()
     
-    def _get_or_create_host(self, session: Session, host_id: str, raw_payload: Dict[str, Any]) -> Host:
+    def _get_or_create_host(self, session: Session, host_id: str, source_system: str, raw_payload: Dict[str, Any]) -> Host:
         """Get or create host record"""
         # Try to find existing host
         host = session.query(Host).filter(Host.id == host_id).first()
@@ -74,15 +76,37 @@ class DatabaseService:
             session.flush()  # Get the ID
         
         # Update host information
-        self._update_host_from_event(host, raw_payload)
+        self._update_host_from_event(session, host, source_system, raw_payload)
         
         return host
     
-    def _update_host_from_event(self, host: Host, raw_payload: Dict[str, Any]):
-        """Update host information from event payload"""
-        # This would extract host information from the raw payload
-        # and update the host record accordingly
-        pass
+    def _update_host_from_event(
+        self, session: Session, host: Host, source_system: str, raw_payload: Dict[str, Any]
+    ):
+        """Fill in host details that are still missing from the event payload"""
+        identity = plugin_manager.extract_host_identity(source_system, raw_payload) or {}
+
+        # The only hostname column; the UI shows it for hosts from every source
+        if not host.defender_hostname and identity.get("hostname"):
+            host.defender_hostname = identity["hostname"]
+        if not host.fqdn and identity.get("fqdn"):
+            host.fqdn = identity["fqdn"]
+        if not host.ip_address and identity.get("ip_address"):
+            try:
+                host.ip_address = str(ipaddress.ip_address(identity["ip_address"]))
+            except ValueError:
+                pass  # not a single address; don't fail the whole batch over it
+
+        computer_id = identity.get("computer_id")
+        if not host.bitdefender_computer_id and computer_id and len(computer_id) <= 24:
+            # The column is unique; a renamed computer keeps its ID on the old host
+            taken = session.query(Host.id).filter(
+                Host.bitdefender_computer_id == computer_id
+            ).first()
+            if not taken:
+                host.bitdefender_computer_id = computer_id
+
+        session.flush()
     
     def get_events_with_filters(
         self,

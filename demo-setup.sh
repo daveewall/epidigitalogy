@@ -150,8 +150,9 @@ echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo "Generating demo data..."
     cd ..
-    python generate_demo_data.py
-    echo -e "${GREEN}✅ Demo data generated!${NC}"
+    if ! python generate_demo_data.py; then
+        echo -e "${RED}❌ Demo data was not loaded (see the error above)${NC}"
+    fi
 fi
 
 # Wait for both processes

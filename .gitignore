@@ -52,3 +52,10 @@ Thumbs.db
 # Environment
 .env
 .env.local
+# make verify output and deps
+artifacts/
+.verify/
+backend/.venv/
+frontend/build/
+e2e/test-results/
+.pytest_cache/

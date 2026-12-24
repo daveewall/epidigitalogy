@@ -2,6 +2,7 @@
 Events API endpoints with database integration
 """
 from fastapi import APIRouter, HTTPException, Depends, Query, BackgroundTasks
+from uuid import UUID
 from typing import List, Optional
 from pydantic import BaseModel
 from datetime import datetime
@@ -15,7 +16,7 @@ from ..config import settings
 router = APIRouter()
 
 class EventBase(BaseModel):
-    host_id: str
+    host_id: UUID
     timestamp: datetime
     source_system: str
     event_type: str
@@ -32,7 +33,7 @@ class EventCreate(EventBase):
     pass
 
 class EventResponse(EventBase):
-    id: str
+    id: UUID
     created_at: datetime
     
     class Config:
