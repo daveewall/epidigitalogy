@@ -84,6 +84,65 @@ async def create_group(group: GroupCreate, db: Session = Depends(get_db_session)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
+@router.delete("/{group_id}")
+async def delete_group(group_id: str, db: Session = Depends(get_db_session)):
+    """Delete a group and all its host memberships"""
+    try:
+        # Check if group exists
+        group = db.query(EventGroup).filter(EventGroup.id == group_id).first()
+        if not group:
+            raise HTTPException(status_code=404, detail="Group not found")
+        
+        # Delete all host memberships for this group
+        db.query(HostGroupMembership).filter(HostGroupMembership.group_id == group_id).delete()
+        
+        # Delete the group
+        db.delete(group)
+        db.commit()
+        
+        return {"message": "Group deleted successfully"}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+@router.delete("/{group_id}")
+async def delete_group(group_id: str, db: Session = Depends(get_db_session)):
+    """Delete a group and its host-group memberships.
+
+    Removes:
+    - the EventGroup row with this id
+    - all HostGroupMembership rows referencing this group
+    - reparents any child groups (parent_group_id == group_id) to NULL so
+      hierarchical grouping is preserved instead of orphaning children
+    """
+    try:
+        group = db.query(EventGroup).filter(EventGroup.id == group_id).first()
+        if not group:
+            raise HTTPException(status_code=404, detail="Group not found")
+
+        # Remove memberships referencing this group
+        db.query(HostGroupMembership).filter(
+            HostGroupMembership.group_id == group_id
+        ).delete(synchronize_session=False)
+
+        # Reparent child groups to keep hierarchy intact
+        db.query(EventGroup).filter(
+            EventGroup.parent_group_id == group_id
+        ).update({"parent_group_id": None}, synchronize_session=False)
+
+        db.delete(group)
+        db.commit()
+
+        return {"message": "Group deleted successfully"}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+
 @router.get("/{group_id}/hosts")
 async def get_group_hosts(
     group_id: str, 
