@@ -11,24 +11,28 @@ FRONTEND_DIR="$SCRIPT_DIR/frontend"
 echo "🚀 Starting Epidigitalogy Development Environment"
 echo "=================================================="
 
-# Helper function to check if a port is in use and kill the process
-kill_port_if_occupied() {
+# Helper function to check if a port is in use (portable, no lsof/ss/fuser)
+port_in_use() {
     local port=$1
-    local service=$2
-    local pids=$(lsof -ti:$port 2>/dev/null)
-    
-    if [ ! -z "$pids" ]; then
-        echo "⚠️  Port $port is already in use by $service"
-        echo "   Killing process(es): $pids"
-        echo "$pids" | xargs kill -TERM 2>/dev/null || true
-        sleep 1
-        # Verify they're gone
-        if lsof -ti:$port >/dev/null 2>&1; then
-            echo "   Processes didn't die gracefully, forcing..."
-            echo "$pids" | xargs kill -KILL 2>/dev/null || true
-            sleep 1
-        fi
-        echo "✅ Port $port is now free"
+    # Try bash built-in TCP probe first
+    if (echo > /dev/tcp/127.0.0.1/$port) 2>/dev/null; then
+        return 0  # Port is in use
+    fi
+    return 1  # Port is free
+}
+
+# Helper to find PID listening on a port by scanning /proc/net/tcp
+get_port_pid() {
+    local port=$1
+    local hex_port=$(printf '%04X' $port)
+    # Scan /proc/net/tcp for matching local address (port in hex)
+    local line=$(grep ":$hex_port " /proc/net/tcp 2>/dev/null | head -1)
+    if [ -n "$line" ]; then
+        # Extract inode from the line (column 10)
+        local inode=$(echo "$line" | awk '{print $10}')
+        # Find process owning this inode
+        local pid=$(find /proc/[0-9]*/fd -lname "socket:\[$inode\]" 2>/dev/null | head -1 | cut -d'/' -f3)
+        echo "$pid"
     fi
 }
 
@@ -56,6 +60,39 @@ if [ "$DB_SIZE" -lt 10000 ]; then
 fi
 
 # Check and clear ports before starting services
+kill_port_if_occupied() {
+    local port=$1
+    local service=$2
+    
+    if port_in_use $port; then
+        echo "⚠️  Port $port is already in use by $service"
+        local pid=$(get_port_pid $port)
+        if [ -n "$pid" ]; then
+            echo "   Killing process $pid"
+            kill -TERM $pid 2>/dev/null || true
+            sleep 1
+            # Verify it's gone
+            if port_in_use $port; then
+                echo "   Process didn't die gracefully, forcing..."
+                kill -KILL $pid 2>/dev/null || true
+                sleep 1
+            fi
+        else
+            echo "   Could not find PID, attempting to kill by port..."
+            # Fallback: try to kill any process on this port (may not work in all environments)
+            pkill -f ":$port" 2>/dev/null || true
+            sleep 1
+        fi
+        
+        if ! port_in_use $port; then
+            echo "✅ Port $port is now free"
+        else
+            echo "❌ Port $port is still occupied. Please kill manually and retry."
+            exit 1
+        fi
+    fi
+}
+
 kill_port_if_occupied 8000 "backend"
 kill_port_if_occupied 3000 "frontend"
 
@@ -72,6 +109,12 @@ BACKEND_PID=$!
 
 sleep 3
 
+# Verify backend is actually up
+if ! port_in_use 8000; then
+    echo "❌ Backend failed to start on port 8000"
+    exit 1
+fi
+
 echo "🎨 Starting frontend server on http://127.0.0.1:3000"
 echo ""
 
@@ -79,6 +122,15 @@ echo ""
 cd "$FRONTEND_DIR"
 npm start &
 FRONTEND_PID=$!
+
+sleep 5
+
+# Verify frontend is actually up
+if ! port_in_use 3000; then
+    echo "❌ Frontend failed to start on port 3000"
+    kill $BACKEND_PID 2>/dev/null || true
+    exit 1
+fi
 
 echo ""
 echo "✅ Development environment ready!"
@@ -91,5 +143,6 @@ echo "Press Ctrl+C to stop both servers"
 echo "=================================================="
 
 # Wait for background processes
-trap "kill -- -$$ 2>/dev/null; exit" INT TERM
+# Kill both tracked PIDs and their children on Ctrl+C
+trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; pkill -P $BACKEND_PID 2>/dev/null; pkill -P $FRONTEND_PID 2>/dev/null; exit" INT TERM
 wait
