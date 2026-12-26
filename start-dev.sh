@@ -1,5 +1,5 @@
 #!/bin/bash
-# EpiDigitalogy Modern - Start Development Environment
+# Epidigitalogy - Start Development Environment
 # This script starts both backend and frontend for local development
 
 set -e
@@ -8,8 +8,29 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$SCRIPT_DIR/backend"
 FRONTEND_DIR="$SCRIPT_DIR/frontend"
 
-echo "🚀 Starting EpiDigitalogy Modern Development Environment"
+echo "🚀 Starting Epidigitalogy Development Environment"
 echo "=================================================="
+
+# Helper function to check if a port is in use and kill the process
+kill_port_if_occupied() {
+    local port=$1
+    local service=$2
+    local pids=$(lsof -ti:$port 2>/dev/null)
+    
+    if [ ! -z "$pids" ]; then
+        echo "⚠️  Port $port is already in use by $service"
+        echo "   Killing process(es): $pids"
+        echo "$pids" | xargs kill -TERM 2>/dev/null || true
+        sleep 1
+        # Verify they're gone
+        if lsof -ti:$port >/dev/null 2>&1; then
+            echo "   Processes didn't die gracefully, forcing..."
+            echo "$pids" | xargs kill -KILL 2>/dev/null || true
+            sleep 1
+        fi
+        echo "✅ Port $port is now free"
+    fi
+}
 
 # Check if database exists and has data
 DB_PATH="$SCRIPT_DIR/epidigitalogy.db"
@@ -33,6 +54,10 @@ if [ "$DB_SIZE" -lt 10000 ]; then
     export DATABASE_URL="sqlite:///./epidigitalogy.db"
     "$BACKEND_DIR/.venv/bin/python" populate_demo_db.py
 fi
+
+# Check and clear ports before starting services
+kill_port_if_occupied 8000 "backend"
+kill_port_if_occupied 3000 "frontend"
 
 echo ""
 echo "🔧 Starting backend server on http://127.0.0.1:8000"
@@ -66,5 +91,5 @@ echo "Press Ctrl+C to stop both servers"
 echo "=================================================="
 
 # Wait for background processes
-trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit" INT TERM
+trap "kill -- -$$ 2>/dev/null; exit" INT TERM
 wait
