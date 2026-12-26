@@ -102,6 +102,43 @@ class TestWriteEndpoints:
         assert listed.status_code == 200
         assert any(h["id"] == host_id for h in listed.json())
 
+    def test_delete_group(self, client):
+        """DELETE /api/groups/{id} removes the group and cleans up memberships."""
+        # Create a group and add a host to it
+        group_resp = client.post("/api/groups/", json={"name": "to-delete"})
+        assert group_resp.status_code == 200
+        group_id = group_resp.json()["id"]
+
+        host_resp = client.post("/api/hosts/", json={"defender_hostname": "del-host"})
+        assert host_resp.status_code == 200
+        host_id = host_resp.json()["id"]
+
+        # Add host to group
+        add_resp = client.post(f"/api/groups/{group_id}/hosts/{host_id}")
+        assert add_resp.status_code == 200
+
+        # Delete the group
+        del_resp = client.delete(f"/api/groups/{group_id}")
+        assert del_resp.status_code == 200, f"DELETE /api/groups/{group_id} -> {del_resp.status_code}: {del_resp.text}"
+        assert "deleted" in del_resp.json()["message"].lower()
+
+        # Group should be gone
+        get_resp = client.get(f"/api/groups/{group_id}")
+        assert get_resp.status_code == 404
+
+        listed = client.get("/api/groups/")
+        assert listed.status_code == 200
+        assert not any(g["id"] == group_id for g in listed.json())
+
+        # Memberships should be cleaned up
+        hosts_resp = client.get(f"/api/groups/{group_id}/hosts")
+        assert hosts_resp.status_code == 404
+
+    def test_delete_nonexistent_group_404(self, client):
+        """DELETE on a non-existent group returns 404."""
+        resp = client.delete(f"/api/groups/{uuid.uuid4()}")
+        assert resp.status_code == 404
+
     def test_statistics_after_writes(self, client):
         host_resp = client.post("/api/hosts/", json={"defender_hostname": "stats-host"})
         assert host_resp.status_code == 200
