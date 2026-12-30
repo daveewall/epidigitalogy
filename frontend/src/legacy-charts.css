@@ -1,161 +1,224 @@
-/* =============================================================================
-   Legacy "Digital Disease Tracking Chart" visuals — ported from
-   /projects/epidigitalogy/Epidigitalogy/css/epi.css + dashboard.css
-   Keeps the old look: event block colors, bar chart styling, axis look.
-   ============================================================================= */
+/* Main chart colors */
+.F {
+	/* Firewall blocked */
+	fill: #000;
+	background-color: #000;
+}
+.f {
+	/* Firewall logged */
+	fill: #666;
+	background-color: #666;
+}
 
-/* --- Event block colors (legacy epi.css) --------------------------------- */
-.F { fill: #000; }            /* Firewall blocked */
-.f { fill: #666; }            /* Firewall logged */
-.I { fill: #29A329; }         /* IPS alert */
-.i { fill: #29A329; }         /* IPS notification */
-.D { fill: #B366B3; }         /* Download alert */
-.d { fill: #B366B3; }         /* Download detected */
-.V { fill: #f00; }            /* AV threat found (not cleaned) */
-.v { fill: #f00; }            /* AV threat found (cleaned) */
-.U { fill: #ccc; }            /* Definition update */
-.X { fill: #aaa; }            /* Check-in / other */
-.C { fill: steelblue; }       /* User Control alert */
-.c { fill: #2E8AE6; }         /* User Control notification */
+.I {
+	/* IPS alert */
+	fill: #29A329;
+	background-color: #29A329;
+}
+.i {
+	/* IPS notification */
+	fill: #29A329;
+	background-color: #29A329;
+}
 
-/* Bar charts (legacy .bar) */
+.D {
+	/* Download alert */
+	fill: #B366B3;
+	background-color: #B366B3;
+}
+.d {
+	/* Download detected */
+	fill: #B366B3;
+	background-color: #B366B3;
+}
+
+.V {
+	/* AV Threat found (not cleaned) */
+	fill: #f00;
+	background-color: #f00;
+}
+.v {
+	/* AV Threat found (cleaned) */
+	fill: #f00;
+	background-color: #f00;
+}
+
+.U {
+	/* Virus Definition Update */
+	fill: #ccc;
+	background-color: #ccc;
+}
+.X {
+	/* Last Checkin Time */
+	fill: #aaa;
+	background-color: #aaa;
+}
+
+.C {
+	/* User Control alert */
+	fill: steelblue;
+	background-color: steelblue;
+}
+.c {
+	/* User Control notification */
+	fill: #2E8AE6;
+	background-color: #2E8AE6;
+}
+
+.blocked {
+	fill: #f00;
+}
+
+.severity-critical {
+	fill: #f00;
+}
+
+.severity-high {
+	fill: #ff6a00;
+}
+
+.severity-medium {
+	fill: #ffd800;
+}
+
+.severity-low {
+	fill: #33cc33;
+}
+
 .bar {
-  fill: steelblue;
-}
-.bar.hover {
-  fill: brown;
+	fill: steelblue;
 }
 
-/* Axis look (legacy .axis) */
-.axis {
-  font: 10px sans-serif;
+.bar:hover {
+	fill: brown;
 }
+
+.axis {
+	font: 10px sans-serif;
+}
+
 .axis path,
 .axis line {
-  fill: none;
-  stroke: #000;
-  shape-rendering: crispEdges;
+	fill: none;
+	stroke: #000;
+	shape-rendering: crispEdges;
 }
 
-/* Gridlines */
 .gridline {
-  stroke: #e0e0e0;
-  shape-rendering: crispEdges;
+	stroke: #ccc;
 }
 
-/* d3-tip (legacy d3.tip styling) */
 .d3-tip {
-  position: absolute;
-  max-width: 320px;
-  padding: 6px 10px;
-  background: rgba(0, 0, 0, 0.85);
-  color: #fff;
-  border-radius: 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  pointer-events: none;
-  z-index: 1000;
-  transition: opacity 0.15s;
-}
-.d3-tip .tip-host {
-  color: #ff6b6b;
-  font-weight: bold;
+	background: rgba(0, 0, 0, 0.85);
+	border-radius: 2px;
+	color: #fff;
+	font-size: small;
+	font-weight: bold;
+	line-height: 1;
+	padding: 12px;
+	z-index: 100;
 }
 
-/* --- Legacy dashboard layout ------------------------------------------------ */
-.legacy-dashboard {
-  text-align: left;
+#chart {
+	border: 1px solid #000;
+	padding: 0px;
 }
 
-.legacy-placeholder-row {
-  display: flex;
-  gap: 20px;
-  margin: 20px 0;
+.ui-menu { width: 200px; }
+.ui-widget-header { padding: 0.2em; }
+
+.highlighted {
+    fill: #fff;
 }
 
-.legacy-placeholder {
-  flex: 1;
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 10px 14px;
+/* Layout styles */
+.legacy-charts {
+	display: flex;
+	min-height: 100vh;
+	font-family: Arial, sans-serif;
 }
 
-.legacy-placeholder h4 {
-  margin: 0 0 6px 0;
-  font-size: 14px;
-  color: #333;
+.sidebar {
+	width: 200px;
+	background-color: #f5f5f5;
+	padding: 20px;
+	border-right: 1px solid #ddd;
 }
 
-.bar-chart {
-  display: block;
-  width: 100%;
+.sidebar h3 {
+	margin-top: 0;
+	margin-bottom: 20px;
+	font-size: 18px;
 }
 
-.legacy-chart-block {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 10px;
-  margin-bottom: 20px;
-  overflow-x: auto;
+.searchEntry {
+	margin-bottom: 10px;
+	font-weight: bold;
+	font-size: 14px;
 }
 
-.epi-chart {
-  display: block;
+.sidebar select,
+.sidebar input[type="date"] {
+	width: 100%;
+	padding: 5px;
+	margin-bottom: 15px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
 }
 
-/* Drill-down details panel (legacy #details) */
-.legacy-details {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 14px;
-  margin-bottom: 20px;
+.feeds {
+	margin-bottom: 15px;
 }
 
-.legacy-details-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid #007bff;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
+.feeds label {
+	display: block;
+	margin-bottom: 5px;
+	font-size: 14px;
 }
 
-.legacy-details-header h3 {
-  margin: 0;
+.feeds input[type="checkbox"] {
+	margin-right: 8px;
 }
 
-.legacy-close {
-  background: #f0f0f0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 4px 10px;
-  cursor: pointer;
-  font-size: 12px;
+.sidebar button {
+	width: 100%;
+	padding: 10px;
+	background-color: #007bff;
+	color: white;
+	border: none;
+	border-radius: 3px;
+	cursor: pointer;
+	font-size: 14px;
 }
 
-.legacy-close:hover {
-  background: #e0e0e0;
+.sidebar button:hover {
+	background-color: #0056b3;
 }
 
-.legacy-details-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 12px;
-  font-size: 13px;
+.main {
+	flex: 1;
+	padding: 20px;
 }
 
-.legacy-details-table th {
-  text-align: left;
-  padding: 4px 10px 4px 0;
-  color: #555;
-  white-space: nowrap;
-  width: 110px;
+.row {
+	display: flex;
+	margin-bottom: 20px;
 }
 
-.legacy-details-table td {
-  padding: 4px 10px 4px 0;
-  color: #111;
+.col-sm-6 {
+	flex: 1;
+	padding: 0 10px;
+}
+
+.widget {
+	border: 1px solid #ddd;
+	padding: 10px;
+	margin-bottom: 10px;
+	background-color: white;
+}
+
+.page-header {
+	border-bottom: 1px solid #eee;
+	padding-bottom: 10px;
+	margin-bottom: 20px;
 }
