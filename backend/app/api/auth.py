@@ -48,16 +48,16 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
 
 @router.post("/token", response_model=Token)
 async def login_for_access_token(login_request: LoginRequest):
-    username = login_request.username
-    password = login_request.password
+    user_name = login_request.username
+    user_password = login_request.password
     
     # Simple authentication (replace with database lookup)
-    if username not in users_db:
+    if user_name not in users_db:
         # Create default admin user if doesn't exist
-        if username == "admin" and password == "admin":
-            users_db[username] = {
-                "username": username,
-                "hashed_password": get_password_hash(password),
+        if user_name == "admin" and user_password == "admin":
+            users_db[user_name] = {
+                "username": user_name,
+                "hashed_password": get_password_hash(user_password),
                 "role": "admin"
             }
         else:
@@ -67,8 +67,8 @@ async def login_for_access_token(login_request: LoginRequest):
                 headers={"WWW-Authenticate": "Bearer"},
             )
     
-    user = users_db[username]
-    if not verify_password(password, user["hashed_password"]):
+    user = users_db[user_name]
+    if not verify_password(user_password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

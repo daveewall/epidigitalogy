@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-export const TOKEN_KEY = '***';
+export const TOKEN_KEY = 'token';
 
 interface AuthContextType {
   isAuthenticated: boolean;
