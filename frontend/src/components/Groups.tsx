@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 interface Group {
   id: string;
@@ -27,7 +27,7 @@ const Groups: React.FC = () => {
 
   const fetchGroups = async () => {
     try {
-      const response = await axios.get('/api/groups/');
+      const response = await api.get('/api/groups/');
       setGroups(response.data);
       setLoading(false);
     } catch (err) {
@@ -40,7 +40,7 @@ const Groups: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await axios.post('/api/groups/', newGroup);
+      await api.post('/api/groups/', newGroup);
       setNewGroup({ name: '', description: '', group_type: '' });
       setShowForm(false);
       fetchGroups(); // Refresh the list

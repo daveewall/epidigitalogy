@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { BarChart, TimeSeriesChart, DetailChart, EventRow, BarDatum, HostRow, FeedRow } from './LegacyCharts';
 import '../legacy-charts.css';
 
@@ -81,8 +81,8 @@ const Dashboard: React.FC = () => {
   const fetchData = async () => {
     try {
       const [statsRes, eventsRes] = await Promise.all([
-        axios.get('/api/events/statistics/summary'),
-        axios.get('/api/events/?limit=1000'),
+        api.get('/api/events/statistics/summary'),
+        api.get('/api/events/?limit=1000'),
       ]);
       setStats(statsRes.data);
       setEvents(eventsRes.data);

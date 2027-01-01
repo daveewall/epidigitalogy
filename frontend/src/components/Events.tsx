@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 interface Event {
   id: string;
@@ -35,7 +35,7 @@ const Events: React.FC = () => {
         if (value) params.append(key, value);
       });
       
-      const response = await axios.get(`/api/events/?${params.toString()}`);
+      const response = await api.get(`/api/events/?${params.toString()}`);
       setEvents(response.data);
       setLoading(false);
     } catch (err) {

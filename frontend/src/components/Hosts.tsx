@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 interface Host {
   id: string;
@@ -23,7 +23,7 @@ const Hosts: React.FC = () => {
       const params = new URLSearchParams();
       if (searchTerm) params.append('search', searchTerm);
       
-      const response = await axios.get(`/api/hosts/?${params.toString()}`);
+      const response = await api.get(`/api/hosts/?${params.toString()}`);
       setHosts(response.data);
       setLoading(false);
     } catch (err) {
